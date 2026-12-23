@@ -1,0 +1,28 @@
+name: NEON LCC download
+on:
+  workflow_dispatch:
+    inputs:
+      workbook_base64:
+        description: Base64 workbook payload
+        type: string
+        required: true
+
+permissions: {}
+
+jobs:
+  package-workbook:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Restore and verify workbook
+        shell: bash
+        run: |
+          jq -er '.inputs.workbook_base64' "$GITHUB_EVENT_PATH" | base64 --decode > NEON_LCC.xlsx
+          printf '%s\n' '77acdb2fd495ba4fb14b2ce90815ca4ea6d4969d11537b5ed4afb1ad443b2837  NEON_LCC.xlsx' | sha256sum --check
+      - name: Upload workbook
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          path: NEON_LCC.xlsx
+          archive: false
+          if-no-files-found: error
+          retention-days: 90
